@@ -1,0 +1,14 @@
+{
+ "manifest_version": "0.3",
+ "name": "skydive-tts-windows",
+ "display_name": "Skydive TTS for Windows",
+ "version": "1.0.0",
+ "description": "Local speech playback, queue controls and a floating Maistro sphere.",
+ "author": {"name": "Spellstack Studios"},
+ "compatibility": {"platforms":["win32"]},
+ "server": {
+   "type":"binary",
+   "entry_point":"server/Skydive-TTS-Plugin.exe",
+   "mcp_config":{"command":"${__dirname}/server/Skydive-TTS-Plugin.exe","args":["--mcp"]}
+ }
+}
