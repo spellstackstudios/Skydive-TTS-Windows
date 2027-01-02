@@ -1,3 +1,5 @@
+**[Maistro Lite for Windows](MaistroLite/README.md)** adds a shared headless speech server, tiny orb and adjustable voices.
+
 # Skydive TTS for Windows
 
 [Download the latest release](https://github.com/spellstackstudios/Skydive-TTS-Windows/releases/latest) for Windows 10 or 11 x64. Choose one of these files. No Python, Pridefall, online speech account or GPU required. The binaries are unsigned.

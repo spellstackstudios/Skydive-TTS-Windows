@@ -5,3 +5,4 @@ __pycache__/
 *.exe
 *.zip
 *.mcpb
+/skydive-local-tts/
