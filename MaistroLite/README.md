@@ -1,5 +1,18 @@
 # Maistro Lite
 
+## Standalone Windows x64 download
+
+[Download Maistro-Lite.exe](https://github.com/spellstackstudios/Skydive-TTS-Windows/releases/download/maistro-lite-v1.0.0/Maistro-Lite.exe) and open it to show the orb. Click to compose, drag to move, or right-click to exit. Closing the panel hides it. Open the executable again to restore the orb.
+
+The optional [Maistro-Lite-CLI.exe](https://github.com/spellstackstudios/Skydive-TTS-Windows/releases/download/maistro-lite-v1.0.0/Maistro-Lite-CLI.exe) runs independently and shares the desktop queue. Pass --mcp for MCP or --say "Hello" for speech. Use --shutdown to exit. Desktop builds store settings under %LOCALAPPDATA%\MaistroLite\Desktop, separately from Python development sessions.
+
+Windows voices work out of the box. The unsigned executables include Python and Tk. For optional voices, keep Maistro AI.Me and its models installed for Zonos, or place the prepared skydive-local-tts directory alongside both executables for Kokoro.
+
+## Build from source
+
+With Python 3.12 x64, Tk and PyInstaller 6.22.3 on PATH, run BuildStandalone.cmd. Output is in dist.
+
+
 Windows x64 floating orb, voice mixer and headless speech queue. The launchers expect Python 3.12 with Tk at %USERPROFILE%\Maistro\Runtime\python. For a standalone Python 3.12 installation use python server.py --panel or python server.py --say "Hello" from this folder.
 
 1. Run BuildVoice.cmd with .NET Framework 4.x installed to compile the Windows speech helper.

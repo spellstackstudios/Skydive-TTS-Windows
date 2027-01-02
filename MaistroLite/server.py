@@ -3,7 +3,13 @@ import argparse, ctypes, json, os, queue, secrets, socket, subprocess, sys, thre
 from pathlib import Path
 import skydive_tts as app
 
+FROZEN=getattr(sys,"frozen",False)
 HOME=Path(os.environ["LOCALAPPDATA"])/"MaistroLite"
+if FROZEN:
+    HOME=HOME/"Desktop"
+    app.PREFS=HOME/"voices.json"
+    app.client.READER=Path(sys.executable).parent/"skydive-local-tts"
+    app.client.HELPER=app.client.READER/"Speech"/"SkydiveVoice.exe"
 STATE=HOME/"endpoint.json"
 HOST="127.0.0.1"
 BANNER=r"""
@@ -23,18 +29,19 @@ def receive(sock):
         return json.loads(data)
 
 def request(action,**args):
-    for i in range(100):
+    for i in range(250):
         try:
             port,key=json.loads(STATE.read_text())
             conn=socket.create_connection((HOST,port),timeout=.4)
             break
         except (OSError,ValueError):
             if i==0:
-                subprocess.Popen([str(Path(sys.executable).with_name("pythonw.exe")),
-                                  str(Path(__file__).resolve()),"--server"],
+                cmd=[sys.executable] if FROZEN else [str(Path(sys.executable).with_name("pythonw.exe")),str(Path(__file__).resolve())]
+                subprocess.Popen(cmd+["--server"],env=dict(os.environ,PYINSTALLER_RESET_ENVIRONMENT="1"),
+                                  stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
                                   creationflags=subprocess.CREATE_NO_WINDOW,close_fds=True)
             time.sleep(.08)
-    else:raise OSError("Maistro server unavailable. Run server.py --server for diagnostics.")
+    else:raise OSError("Maistro server unavailable. Run Maistro-Lite-CLI.exe --server for diagnostics.")
     with conn:
         conn.settimeout(25)
         conn.sendall(packet([key,action,args]))
@@ -43,10 +50,10 @@ def request(action,**args):
     return result["value"]
 
 def run():
-    HOME.mkdir(exist_ok=True)
+    HOME.mkdir(parents=True,exist_ok=True)
     api=ctypes.WinDLL("kernel32",use_last_error=True)
     api.CreateMutexW.restype=ctypes.c_void_p
-    mutex=api.CreateMutexW(None,False,"Local\\MaistroLiteSpeechV1")
+    mutex=api.CreateMutexW(None,False,"Local\\MaistroLiteSpeechV1"+("Desktop" if FROZEN else ""))
     if not mutex:raise ctypes.WinError()
     if ctypes.get_last_error()==183:return
     key=secrets.token_hex(32)
@@ -79,6 +86,7 @@ def run():
             root=tk.Tk()
             root.withdraw()
             refresh=app.panel(root,speech,True)
+            root.exit_requested=False
         root.expand() if panel else root.collapse()
     def hide():
         if root:root.hide_all()
@@ -92,6 +100,7 @@ def run():
             if root:
                 if root.state()=="normal":refresh()
                 root.update()
+                if root.exit_requested:return
             try:action,args,result=incoming.get(timeout=.035 if root or speech.current else .3)
             except queue.Empty:continue
             try:
@@ -116,6 +125,8 @@ def main():
     parser.add_argument("--voice")
     for field in app.FIELDS:parser.add_argument("--"+field,type=int)
     a=parser.parse_args()
+    if FROZEN and len(sys.argv)==1:
+        return request("show_sphere")
     if a.server:return run()
     if a.mcp:
         sys.stdout.reconfigure(encoding="utf8")

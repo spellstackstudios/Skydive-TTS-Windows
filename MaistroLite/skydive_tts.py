@@ -251,6 +251,8 @@ def panel(root, speech, server):
                       ("Stop",speech.stop),("Hide" if server else "Exit",hide_all if server else root.quit)]:
         menu.add_command(label=label,command=cmd)
     dot.bind("<Button-3>",lambda e:menu.tk_popup(e.x_root,e.y_root))
+    if server and getattr(sys,"frozen",False):
+        menu.add_command(label="Exit Maistro Lite",command=lambda:setattr(root,"exit_requested",True))
     tk.Button(root,text="Tiny orb",command=collapse,bg=CARD,fg=FG,relief="flat",padx=12).pack(side="left",pady=(9,0))
     root.protocol("WM_DELETE_WINDOW", hide_all if server else root.quit)
     if server:
